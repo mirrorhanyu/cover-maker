@@ -111,7 +111,7 @@ const CanvasText: React.FC<{
           width={layer.width}
           height={layer.height}
           fill={layer.backgroundColor || '#fff353'}
-          cornerRadius={layer.borderRadius || 24}
+          cornerRadius={layer.borderRadius !== undefined ? layer.borderRadius : 24}
           opacity={layer.opacity}
         />
       )}

@@ -31,7 +31,15 @@ export const PropertyPanel: React.FC = () => {
   const handleNumericChange = (key: string, valStr: string) => {
     let val = parseFloat(valStr);
     if (!isNaN(val)) {
-      updateLayer(selectedLayerId!, { [key]: val } as any);
+      if (key === 'padding') {
+        updateLayer(selectedLayerId!, {
+          padding: val,
+          paddingX: val,
+          paddingY: val,
+        } as any);
+      } else {
+        updateLayer(selectedLayerId!, { [key]: val } as any);
+      }
     }
   };
 

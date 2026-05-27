@@ -133,7 +133,7 @@ export const TopBar: React.FC<TopBarProps> = ({ getCanvasStage }) => {
       lineHeight,
       backgroundEnabled: true,
       backgroundColor: '#fff353', // bright yellow badge background
-      borderRadius: 45,
+      borderRadius: 100,
       paddingX,
       paddingY
     });
