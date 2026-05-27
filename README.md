@@ -16,7 +16,12 @@ The Agent launches the CLI, the CLI sets up a local Fastify server and opens a g
   - Text formatting (Bold, Italic, Underline), custom sizes, fonts (Outfit, Inter, Arial, Impact).
   - Rich shadow glows, outlining thickness, layer transparency controls.
   - Multi-dimensional depth arrangements (Z-index top/bottom/up/down sorting).
-- **Auto-arrangement Presets:** 2x2 grid, 3x3 grid, split banners, and Polaroid scrapbooks arranged dynamically.
+- **Premium Design & UX Engine:**
+  - **Heavy Typography Support:** Pre-loaded Alibaba PuHuiTi 3.0 Black (115) font for ultra-heavy, high-impact marketing designs.
+  - **In-place Double-Click Text Editing:** Double-click any text layer to spawn a scaled, HTML-based editor textarea. The bounding box and yellow backgrounds stretch and resize in real-time as you type.
+  - **Magnetic Snap-to-Align Guidelines:** Dotted snap guides appear dynamically when dragging items close to canvas edges or the geometric center, enabling instant pixel-perfect layouts.
+  - **Delete Keyboard Shortcut:** Simply press `Delete` or `Backspace` to remove selected items (with automatic focus-protection inside edit forms).
+- **Auto-arrangement Presets:** 3x1 grids, grid divisions, and a highly customizable yellow badge preset that auto-sizes to any dynamic content.
 - **State Restoration & History:** Smooth undo/redo stack tracking canvas updates.
 
 ---
