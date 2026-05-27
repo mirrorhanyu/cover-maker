@@ -78,7 +78,7 @@ export const TopBar: React.FC<TopBarProps> = ({ getCanvasStage }) => {
     const fontSize = 131;
     const fontFamily = 'AlibabaPuHuiTi3Black';
     const lineHeight = 1.3;
-    const padding = 40;
+    const padding = 60;
 
     // Proactively measure the text size using a temporary 2D canvas context!
     let maxLineWidth = 0;
@@ -132,7 +132,7 @@ export const TopBar: React.FC<TopBarProps> = ({ getCanvasStage }) => {
       lineHeight,
       backgroundEnabled: true,
       backgroundColor: '#FFE033', // warm yellow badge background
-      borderRadius: 32,
+      borderRadius: 45,
       padding
     });
   };
