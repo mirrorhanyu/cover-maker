@@ -59,11 +59,18 @@ const CanvasText: React.FC<{
   const textRef = useRef<any>(null);
   const { updateLayer } = useEditorStore();
 
+  const paddingX = layer.backgroundEnabled
+    ? (layer.paddingX !== undefined ? layer.paddingX : (layer.padding !== undefined ? layer.padding : 60))
+    : 0;
+  const paddingY = layer.backgroundEnabled
+    ? (layer.paddingY !== undefined ? layer.paddingY : (layer.padding !== undefined ? layer.padding : 60))
+    : 0;
+
   useEffect(() => {
     if (layer.backgroundEnabled && textRef.current) {
-      // Get the auto-computed size of the Text node (which includes padding)
-      const textWidth = textRef.current.width();
-      const textHeight = textRef.current.height();
+      // With padding={0} on Text node, width/height represents the exact text bounding box size
+      const textWidth = textRef.current.width() + paddingX * 2;
+      const textHeight = textRef.current.height() + paddingY * 2;
 
       if (Math.abs(layer.width - textWidth) > 1 || Math.abs(layer.height - textHeight) > 1) {
         const dx = (textWidth - layer.width) / 2;
@@ -80,7 +87,7 @@ const CanvasText: React.FC<{
         }, 0);
       }
     }
-  }, [layer.text, layer.fontSize, layer.fontFamily, layer.lineHeight, layer.padding, layer.backgroundEnabled, layer.width, layer.height]);
+  }, [layer.text, layer.fontSize, layer.fontFamily, layer.lineHeight, paddingX, paddingY, layer.backgroundEnabled, layer.width, layer.height]);
 
   return (
     <Group
@@ -103,15 +110,15 @@ const CanvasText: React.FC<{
           y={0}
           width={layer.width}
           height={layer.height}
-          fill={layer.backgroundColor || '#FFE033'}
+          fill={layer.backgroundColor || '#fff353'}
           cornerRadius={layer.borderRadius || 24}
           opacity={layer.opacity}
         />
       )}
       <Text
         ref={textRef}
-        x={0}
-        y={0}
+        x={paddingX}
+        y={paddingY}
         width={layer.backgroundEnabled ? undefined : layer.width}
         height={layer.backgroundEnabled ? undefined : layer.height}
         text={layer.text}
@@ -131,7 +138,7 @@ const CanvasText: React.FC<{
         shadowOffsetY={layer.shadowOffsetY}
         shadowOpacity={layer.shadowOpacity}
         lineHeight={layer.lineHeight}
-        padding={layer.backgroundEnabled ? (layer.padding || 32) : 0}
+        padding={0} // Padding is handled via x/y offsets of Text and size calculation
       />
     </Group>
   );

@@ -44,6 +44,8 @@ export interface TextLayer extends BaseLayer {
   backgroundColor?: string;
   borderRadius?: number;
   padding?: number;
+  paddingX?: number;
+  paddingY?: number;
 }
 
 export type Layer = ImageLayer | TextLayer;
