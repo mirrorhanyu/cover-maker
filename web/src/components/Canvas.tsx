@@ -1,14 +1,15 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Stage, Layer as KonvaLayer, Group, Rect, Image as KonvaImage, Text, Transformer } from 'react-konva';
+import { Stage, Layer as KonvaLayer, Group, Rect, Image as KonvaImage, Text, Transformer, Line } from 'react-konva';
 import { useEditorStore } from '../store/editor.js';
 import type { ImageLayer, TextLayer } from '../store/editor.js';
 
 const CanvasImage: React.FC<{
   layer: ImageLayer;
   onSelect: () => void;
+  onDragMove: (e: any) => void;
   onDragEnd: (e: any) => void;
   onTransformEnd: (e: any) => void;
-}> = ({ layer, onSelect, onDragEnd, onTransformEnd }) => {
+}> = ({ layer, onSelect, onDragMove, onDragEnd, onTransformEnd }) => {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const shapeRef = useRef<any>(null);
 
@@ -42,6 +43,7 @@ const CanvasImage: React.FC<{
         id={layer.id}
         onClick={onSelect}
         onTap={onSelect}
+        onDragMove={onDragMove}
         onDragEnd={onDragEnd}
         onTransformEnd={onTransformEnd}
       />
@@ -52,9 +54,10 @@ const CanvasImage: React.FC<{
 const CanvasText: React.FC<{
   layer: TextLayer;
   onSelect: () => void;
+  onDragMove: (e: any) => void;
   onDragEnd: (e: any) => void;
   onTransformEnd: (e: any) => void;
-}> = ({ layer, onSelect, onDragEnd, onTransformEnd }) => {
+}> = ({ layer, onSelect, onDragMove, onDragEnd, onTransformEnd }) => {
   const shapeRef = useRef<any>(null);
   const textRef = useRef<any>(null);
   const { updateLayer } = useEditorStore();
@@ -101,6 +104,7 @@ const CanvasText: React.FC<{
       id={layer.id}
       onClick={onSelect}
       onTap={onSelect}
+      onDragMove={onDragMove}
       onDragEnd={onDragEnd}
       onTransformEnd={onTransformEnd}
     >
@@ -157,6 +161,7 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
     selectLayer,
     updateLayer,
     addLayer,
+    deleteLayer,
     saveHistory,
   } = useEditorStore();
 
@@ -166,6 +171,36 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
 
   const [containerSize, setContainerSize] = useState({ width: 800, height: 600 });
   const [isDragOver, setIsDragOver] = useState(false);
+
+  // Snapping guidelines state
+  const [guidelines, setGuidelines] = useState<{
+    vLines: number[];
+    hLines: number[];
+  }>({ vLines: [], hLines: [] });
+
+  // Listen for global delete/backspace keys to delete selected layer
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedLayerId) {
+        e.preventDefault();
+        deleteLayer(selectedLayerId);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedLayerId, deleteLayer]);
 
   // Redraw canvas when layers change to pick up any font updates
   useEffect(() => {
@@ -220,7 +255,80 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
     (containerSize.height - 40) / canvasHeight
   );
 
+  // Snapping and align logic on dragging
+  const handleDragMove = (e: any) => {
+    const node = e.target;
+    const scaleX = node.scaleX();
+    const scaleY = node.scaleY();
+    const width = node.width() * scaleX;
+    const height = node.height() * scaleY;
+    
+    const x = node.x();
+    const y = node.y();
+
+    const snapThreshold = 15;
+    const vLines: number[] = [];
+    const hLines: number[] = [];
+
+    const objectLeft = x;
+    const objectCenterX = x + width / 2;
+    const objectRight = x + width;
+
+    const objectTop = y;
+    const objectCenterY = y + height / 2;
+    const objectBottom = y + height;
+
+    let newX = x;
+    let newY = y;
+    let snappedX = false;
+    let snappedY = false;
+
+    // Snap to Canvas Vertical Center
+    if (Math.abs(objectCenterX - canvasWidth / 2) < snapThreshold) {
+      newX = canvasWidth / 2 - width / 2;
+      vLines.push(canvasWidth / 2);
+      snappedX = true;
+    }
+    // Snap to Canvas Left Edge
+    if (!snappedX && Math.abs(objectLeft - 0) < snapThreshold) {
+      newX = 0;
+      vLines.push(0);
+      snappedX = true;
+    }
+    // Snap to Canvas Right Edge
+    if (!snappedX && Math.abs(objectRight - canvasWidth) < snapThreshold) {
+      newX = canvasWidth - width;
+      vLines.push(canvasWidth);
+      snappedX = true;
+    }
+
+    // Snap to Canvas Horizontal Center
+    if (Math.abs(objectCenterY - canvasHeight / 2) < snapThreshold) {
+      newY = canvasHeight / 2 - height / 2;
+      hLines.push(canvasHeight / 2);
+      snappedY = true;
+    }
+    // Snap to Canvas Top Edge
+    if (!snappedY && Math.abs(objectTop - 0) < snapThreshold) {
+      newY = 0;
+      hLines.push(0);
+      snappedY = true;
+    }
+    // Snap to Canvas Bottom Edge
+    if (!snappedY && Math.abs(objectBottom - canvasHeight) < snapThreshold) {
+      newY = canvasHeight - height;
+      hLines.push(canvasHeight);
+      snappedY = true;
+    }
+
+    node.x(newX);
+    node.y(newY);
+
+    setGuidelines({ vLines, hLines });
+  };
+
   const handleDragEnd = (id: string, e: any) => {
+    setGuidelines({ vLines: [], hLines: [] }); // Clear guides
     updateLayer(id, {
       x: e.target.x(),
       y: e.target.y(),
@@ -352,6 +460,7 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
                     key={layer.id}
                     layer={layer as ImageLayer}
                     onSelect={() => selectLayer(layer.id)}
+                    onDragMove={handleDragMove}
                     onDragEnd={(e) => handleDragEnd(layer.id, e)}
                     onTransformEnd={(e) => handleTransformEnd(layer.id, e)}
                   />
@@ -362,6 +471,7 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
                     key={layer.id}
                     layer={layer as TextLayer}
                     onSelect={() => selectLayer(layer.id)}
+                    onDragMove={handleDragMove}
                     onDragEnd={(e) => handleDragEnd(layer.id, e)}
                     onTransformEnd={(e) => handleTransformEnd(layer.id, e)}
                   />
@@ -369,6 +479,26 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
               }
               return null;
             })}
+
+            {/* Snap Guidelines */}
+            {guidelines.vLines.map((x, i) => (
+              <Line
+                key={`v-${i}`}
+                points={[x, 0, x, canvasHeight]}
+                stroke="#ff4d4f"
+                strokeWidth={1.5}
+                dash={[6, 4]}
+              />
+            ))}
+            {guidelines.hLines.map((y, i) => (
+              <Line
+                key={`h-${i}`}
+                points={[0, y, canvasWidth, y]}
+                stroke="#ff4d4f"
+                strokeWidth={1.5}
+                dash={[6, 4]}
+              />
+            ))}
 
             {/* Transformer Selection box */}
             <Transformer
