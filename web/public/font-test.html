@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Font Test - Alias Approach</title>
+</head>
+<body style="background:#222;color:#fff;font-family:sans-serif;padding:20px;">
+<h2>Font Test — Single-Word Alias</h2>
+<div id="status" style="margin:10px 0;padding:10px;background:#333;border-radius:4px;">Loading...</div>
+
+<!-- Canvas: custom font -->
+<p style="margin:4px 0;color:#888;font-size:12px;">↓ Canvas: AlibabaPuHuiTi3ExtraBold (custom font)</p>
+<canvas id="canvas1" width="900" height="120" style="border:1px solid #555;display:block;"></canvas>
+
+<!-- Canvas: system bold for comparison -->
+<p style="margin:16px 0 4px;color:#888;font-size:12px;">↓ Canvas: Arial Bold (system, for comparison)</p>
+<canvas id="canvas2" width="900" height="120" style="border:1px solid #555;display:block;"></canvas>
+
+<script>
+const statusEl = document.getElementById('status');
+const ALIAS = 'AlibabaPuHuiTi3ExtraBold';
+
+const font = new FontFace(ALIAS,
+  "url('/fonts/AlibabaPuHuiTi-3-95-ExtraBold.woff2') format('woff2')"
+);
+
+font.load().then(loaded => {
+  document.fonts.add(loaded);
+  statusEl.innerHTML = `✅ Font loaded as "<b>${ALIAS}</b>" — status: ${loaded.status}`;
+
+  // Custom font canvas
+  const ctx1 = document.getElementById('canvas1').getContext('2d');
+  ctx1.fillStyle = '#FFE033';
+  ctx1.fillRect(0, 0, 900, 120);
+  ctx1.fillStyle = '#000';
+  ctx1.font = `48px ${ALIAS}`;
+  ctx1.fillText('Canvas: 阿里巴巴普惠体 ExtraBold 特粗', 20, 75);
+
+  // System bold canvas (comparison)
+  const ctx2 = document.getElementById('canvas2').getContext('2d');
+  ctx2.fillStyle = '#FFE033';
+  ctx2.fillRect(0, 0, 900, 120);
+  ctx2.fillStyle = '#000';
+  ctx2.font = 'bold 48px Arial, sans-serif';
+  ctx2.fillText('Canvas: Arial Bold 系统粗体对比', 20, 75);
+
+  const check = document.fonts.check(`48px ${ALIAS}`);
+  statusEl.innerHTML += `<br>fonts.check("48px ${ALIAS}"): <b>${check}</b>`;
+
+}).catch(err => {
+  statusEl.innerHTML = `❌ Font failed: ${err}`;
+});
+</script>
+</body>
+</html>

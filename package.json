@@ -1,0 +1,42 @@
+{
+  "name": "cover-maker",
+  "version": "1.0.0",
+  "description": "An agent-triggered, human-operated cover image editor CLI tool.",
+  "type": "module",
+  "main": "dist-server/cli/index.js",
+  "bin": {
+    "cover-maker": "./bin/cli.js"
+  },
+  "scripts": {
+    "dev:server": "tsx src/cli/index.ts",
+    "build:server": "tsc",
+    "build:web": "pnpm --filter web build",
+    "build": "pnpm build:server && pnpm build:web",
+    "start": "node bin/cli.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/static": "^8.0.4",
+    "commander": "^13.1.0",
+    "fastify": "^5.2.1",
+    "get-port": "^7.1.0",
+    "open": "^10.1.0",
+    "picocolors": "^1.1.1",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.5",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "esbuild"
+    ]
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

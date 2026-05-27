@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  background-color: #121212;
+  color: #e3e3e3;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow: hidden;
+  background-color: #121212;
+}
+
+/* Custom Scrollbars - extremely thin and professional */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Transparent Canvas Checkerboard Background Pattern */
+.checkerboard-bg {
+  --distance: 10px;
+  --color-1: #181818;
+  --color-2: #1e1e1e;
+  background: repeating-conic-gradient(var(--color-1) 0 25%, var(--color-2) 0 50%) 0 / calc(var(--distance) * 2) calc(var(--distance) * 2);
+}
+
+/* Figma-like Matte Panel Utilities */
+.glass-panel {
+  background-color: #1a1a1a;
+  border-color: #2c2c2c;
+}
+
+.glass-panel-light {
+  background-color: #242424;
+  border: 1px solid #333333;
+}
+
+.glass-input {
+  background-color: #242424;
+  border: 1px solid #333333;
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+  color: #ffffff;
+  outline: none;
+  font-size: 11px;
+  font-weight: 500;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.glass-input:focus {
+  border-color: #0C8CE9;
+  box-shadow: 0 0 0 2px rgba(12, 140, 233, 0.15);
+}
+
+.glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+/* Drag & Drop Visuals */
+.drag-over-canvas {
+  outline: 2px dashed #0C8CE9;
+  outline-offset: -4px;
+  background-color: rgba(12, 140, 233, 0.04);
+}
+
+/* Collapsible trees alignment tweaks */
+.dir-header:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* Focus styles for inputs and forms */
+select.glass-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' class='feather feather-chevron-down' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px;
+  padding-right: 24px;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid #333333;
+  border-radius: 3px;
+}
