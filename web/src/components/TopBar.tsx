@@ -74,17 +74,49 @@ export const TopBar: React.FC<TopBarProps> = ({ getCanvasStage }) => {
   };
 
   const handleAddBadgeText = () => {
+    const text = "618空调又一史低\n美的风尊三代！";
+    const fontSize = 131;
+    const fontFamily = 'AlibabaPuHuiTi3Black';
+    const lineHeight = 1.3;
+    const padding = 40;
+
+    // Proactively measure the text size using a temporary 2D canvas context!
+    let maxLineWidth = 0;
+    try {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.font = `normal ${fontSize}px "${fontFamily}"`;
+        const lines = text.split('\n');
+        for (const line of lines) {
+          const metrics = ctx.measureText(line);
+          if (metrics.width > maxLineWidth) {
+            maxLineWidth = metrics.width;
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Failed to measure text', e);
+    }
+
+    // Fallback if canvas measurement is 0 or fails
+    const estimatedWidth = maxLineWidth || (8 * fontSize); // 8 characters
+    const estimatedHeight = (2 * fontSize * lineHeight); // 2 lines
+
+    const finalWidth = estimatedWidth + padding * 2;
+    const finalHeight = estimatedHeight + padding * 2;
+
     addLayer({
       type: 'text',
-      x: canvasWidth / 2 - 350,
-      y: canvasHeight / 2 - 120,
-      width: 700,
-      height: 240,
+      x: canvasWidth / 2 - finalWidth / 2,
+      y: canvasHeight / 2 - finalHeight / 2,
+      width: finalWidth,
+      height: finalHeight,
       rotation: 0,
       opacity: 1,
-      text: "618空调又一史低\n美的风尊三代！",
-      fontSize: 54,
-      fontFamily: 'AlibabaPuHuiTi3Black',
+      text,
+      fontSize,
+      fontFamily,
       fill: '#000000',
       fontWeight: 'normal',
       fontStyle: 'normal',
@@ -97,11 +129,11 @@ export const TopBar: React.FC<TopBarProps> = ({ getCanvasStage }) => {
       shadowOffsetX: 0,
       shadowOffsetY: 0,
       shadowOpacity: 0,
-      lineHeight: 1.3,
+      lineHeight,
       backgroundEnabled: true,
       backgroundColor: '#FFE033', // warm yellow badge background
       borderRadius: 32,
-      padding: 40
+      padding
     });
   };
 

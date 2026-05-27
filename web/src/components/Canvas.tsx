@@ -56,6 +56,31 @@ const CanvasText: React.FC<{
   onTransformEnd: (e: any) => void;
 }> = ({ layer, onSelect, onDragEnd, onTransformEnd }) => {
   const shapeRef = useRef<any>(null);
+  const textRef = useRef<any>(null);
+  const { updateLayer } = useEditorStore();
+
+  useEffect(() => {
+    if (layer.backgroundEnabled && textRef.current) {
+      // Get the auto-computed size of the Text node (which includes padding)
+      const textWidth = textRef.current.width();
+      const textHeight = textRef.current.height();
+
+      if (Math.abs(layer.width - textWidth) > 1 || Math.abs(layer.height - textHeight) > 1) {
+        const dx = (textWidth - layer.width) / 2;
+        const dy = (textHeight - layer.height) / 2;
+
+        // Use setTimeout to avoid updating state during rendering phase
+        setTimeout(() => {
+          updateLayer(layer.id, {
+            width: textWidth,
+            height: textHeight,
+            x: layer.x - dx,
+            y: layer.y - dy,
+          });
+        }, 0);
+      }
+    }
+  }, [layer.text, layer.fontSize, layer.fontFamily, layer.lineHeight, layer.padding, layer.backgroundEnabled, layer.width, layer.height]);
 
   return (
     <Group
@@ -84,10 +109,11 @@ const CanvasText: React.FC<{
         />
       )}
       <Text
+        ref={textRef}
         x={0}
         y={0}
-        width={layer.width}
-        height={layer.height}
+        width={layer.backgroundEnabled ? undefined : layer.width}
+        height={layer.backgroundEnabled ? undefined : layer.height}
         text={layer.text}
         opacity={layer.opacity}
         fontSize={layer.fontSize}
