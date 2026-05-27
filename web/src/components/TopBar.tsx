@@ -74,7 +74,7 @@ export const TopBar: React.FC<TopBarProps> = ({ getCanvasStage }) => {
   };
 
   const handleAddBadgeText = () => {
-    const text = "618空调又一史低\n美的风尊三代！";
+    const text = "这是默认的字体\n这是默认的第二行！";
     const fontSize = 131;
     const fontFamily = 'AlibabaPuHuiTi3Black';
     const lineHeight = 1.3;
