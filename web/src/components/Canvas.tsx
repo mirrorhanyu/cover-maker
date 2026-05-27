@@ -57,7 +57,9 @@ const CanvasText: React.FC<{
   onDragMove: (e: any) => void;
   onDragEnd: (e: any) => void;
   onTransformEnd: (e: any) => void;
-}> = ({ layer, onSelect, onDragMove, onDragEnd, onTransformEnd }) => {
+  onDblClick: () => void;
+  isEditing: boolean;
+}> = ({ layer, onSelect, onDragMove, onDragEnd, onTransformEnd, onDblClick, isEditing }) => {
   const shapeRef = useRef<any>(null);
   const textRef = useRef<any>(null);
   const { updateLayer } = useEditorStore();
@@ -104,9 +106,12 @@ const CanvasText: React.FC<{
       id={layer.id}
       onClick={onSelect}
       onTap={onSelect}
+      onDblClick={onDblClick}
+      onDblTap={onDblClick}
       onDragMove={onDragMove}
       onDragEnd={onDragEnd}
       onTransformEnd={onTransformEnd}
+      opacity={isEditing ? 0 : layer.opacity}
     >
       {layer.backgroundEnabled && (
         <Rect
@@ -172,6 +177,27 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
   const [containerSize, setContainerSize] = useState({ width: 800, height: 600 });
   const [isDragOver, setIsDragOver] = useState(false);
 
+  // Text double click editing states
+  const [editingLayerId, setEditingLayerId] = useState<string | null>(null);
+  const [tempText, setTempText] = useState('');
+  const [originalText, setOriginalText] = useState('');
+
+  const handleStartEdit = (layer: TextLayer) => {
+    setEditingLayerId(layer.id);
+    setTempText(layer.text);
+    setOriginalText(layer.text);
+  };
+
+  const handleCancelEdit = (id: string) => {
+    updateLayer(id, { text: originalText });
+    setEditingLayerId(null);
+  };
+
+  const handleFinishEdit = () => {
+    saveHistory();
+    setEditingLayerId(null);
+  };
+
   // Snapping guidelines state
   const [guidelines, setGuidelines] = useState<{
     vLines: number[];
@@ -185,7 +211,8 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
       if (
         target.tagName === 'INPUT' ||
         target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
+        target.isContentEditable ||
+        editingLayerId
       ) {
         return;
       }
@@ -200,7 +227,7 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedLayerId, deleteLayer]);
+  }, [selectedLayerId, deleteLayer, editingLayerId]);
 
   // Redraw canvas when layers change to pick up any font updates
   useEffect(() => {
@@ -474,6 +501,8 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
                     onDragMove={handleDragMove}
                     onDragEnd={(e) => handleDragEnd(layer.id, e)}
                     onTransformEnd={(e) => handleTransformEnd(layer.id, e)}
+                    onDblClick={() => handleStartEdit(layer as TextLayer)}
+                    isEditing={layer.id === editingLayerId}
                   />
                 );
               }
@@ -519,6 +548,70 @@ export const Canvas: React.FC<CanvasProps> = ({ setStageRef }) => {
             />
           </KonvaLayer>
         </Stage>
+
+        {/* Textarea In-place Editor */}
+        {editingLayerId && (() => {
+          const editingLayer = layers.find(l => l.id === editingLayerId) as TextLayer;
+          if (!editingLayer) return null;
+
+          const paddingX = editingLayer.backgroundEnabled
+            ? (editingLayer.paddingX !== undefined ? editingLayer.paddingX : (editingLayer.padding !== undefined ? editingLayer.padding : 60))
+            : 0;
+          const paddingY = editingLayer.backgroundEnabled
+            ? (editingLayer.paddingY !== undefined ? editingLayer.paddingY : (editingLayer.padding !== undefined ? editingLayer.padding : 60))
+            : 0;
+
+          return (
+            <textarea
+              autoFocus
+              style={{
+                position: 'absolute',
+                left: editingLayer.x,
+                top: editingLayer.y,
+                width: editingLayer.width,
+                height: editingLayer.height,
+                fontSize: `${editingLayer.fontSize}px`,
+                fontFamily: editingLayer.fontFamily,
+                lineHeight: editingLayer.lineHeight,
+                color: editingLayer.fill,
+                textAlign: editingLayer.align,
+                background: editingLayer.backgroundEnabled ? (editingLayer.backgroundColor || '#fff353') : 'transparent',
+                border: 'none',
+                outline: 'none',
+                resize: 'none',
+                overflow: 'hidden',
+                paddingLeft: `${paddingX}px`,
+                paddingRight: `${paddingX}px`,
+                paddingTop: `${paddingY}px`,
+                paddingBottom: `${paddingY}px`,
+                borderRadius: editingLayer.backgroundEnabled ? `${editingLayer.borderRadius ?? 24}px` : '0',
+                boxSizing: 'border-box',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                margin: 0,
+                zIndex: 1000,
+                fontStyle: editingLayer.fontStyle,
+                fontWeight: editingLayer.fontWeight === 'bold' ? 'bold' : 'normal',
+                textDecoration: editingLayer.textDecoration,
+              }}
+              value={tempText}
+              onChange={(e) => {
+                setTempText(e.target.value);
+                updateLayer(editingLayer.id, { text: e.target.value });
+              }}
+              onBlur={() => handleFinishEdit()}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  handleCancelEdit(editingLayer.id);
+                } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                  e.preventDefault();
+                  handleFinishEdit();
+                }
+              }}
+            />
+          );
+        })()}
       </div>
       
       {/* Top layer indicator overlay for drag states */}
